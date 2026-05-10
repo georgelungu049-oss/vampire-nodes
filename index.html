@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧛 Vampire Nodes | Premium Bot Hosting Panels</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blood: #8b0000; --blood-light: #ff0000; --blood-glow: #ff4444;
+            --bg: #050000; --card: #0d0d0d; --card2: #111;
+            --border: #1a1a1a; --text: #fff; --dim: #999; --muted: #666;
+            --gold: #fa0; --orange: #f60; --green: #00ff88;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow-x: hidden; }
+        
+        @keyframes glow { 0%,100% { box-shadow: 0 0 20px rgba(255,0,0,.3); } 50% { box-shadow: 0 0 40px rgba(255,0,0,.6); } }
+        @keyframes textGlow { 0%,100% { text-shadow: 0 0 20px rgba(255,0,0,.5); } 50% { text-shadow: 0 0 40px rgba(255,0,0,.8); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* LOADING */
+        .loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #050000; z-index: 99999; display: flex;
+            justify-content: center; align-items: center; flex-direction: column;
+            animation: fadeOut .5s ease 2s forwards;
+        }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+        .loader-bat { font-size: 80px; animation: batFly .8s infinite; }
+        @keyframes batFly { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
+        .loader-bar { width: 200px; height: 3px; background: #1a0000; border-radius: 3px; margin: 20px 0; overflow: hidden; }
+        .loader-bar::after { content:''; display:block; width:0%; height:100%; background:var(--blood-light); animation: loadBar 2s ease forwards; }
+        @keyframes loadBar { 0%{width:0%} 100%{width:100%} }
+        
+        nav { background: rgba(3,0,0,.98); border-bottom: 2px solid var(--blood-light); padding: 15px 30px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: var(--blood-light); font-size: 24px; font-weight: 800; animation: textGlow 3s infinite; }
+        .nav-tabs { display: flex; gap: 3px; background: var(--card); padding: 5px; border-radius: 30px; border: 1px solid var(--border); overflow-x: auto; }
+        .nav-tab { padding: 10px 18px; border-radius: 25px; cursor: pointer; color: var(--dim); font-weight: 600; font-size: 13px; transition: .3s; white-space: nowrap; border: none; background: transparent; }
+        .nav-tab:hover { color: var(--text); }
+        .nav-tab.active { background: var(--blood-light); color: #fff; animation: glow 2s infinite; }
+        
+        .page { display: none; animation: fadeIn .4s; }
+        .page.active { display: block; }
+        
+        main { max-width: 1300px; margin: 0 auto; padding: 30px 20px; }
+        
+        .hero { text-align: center; padding: 60px 20px; background: radial-gradient(ellipse at center, rgba(139,0,0,.2) 0%, transparent 70%); border-radius: 20px; }
+        .hero h1 { font-size: 50px; color: var(--blood-light); animation: textGlow 2s infinite; }
+        .hero p { font-size: 18px; color: var(--dim); margin: 15px 0; }
+        .hero .quote { font-style: italic; color: var(--muted); font-size: 14px; }
+        .hero .quote span { color: var(--blood-light); }
+        
+        .btn { display: inline-block; padding: 12px 30px; border-radius: 10px; text-decoration: none; font-weight: 600; margin: 6px; transition: .3s; font-size: 14px; cursor: pointer; border: none; }
+        .btn-primary { background: var(--blood-light); color: #fff; }
+        .btn-primary:hover { background: #cc0000; transform: translateY(-2px); animation: glow 1.5s infinite; }
+        .btn-outline { border: 2px solid var(--blood-light); color: var(--blood-light); background: transparent; }
+        .btn-outline:hover { background: var(--blood-light); color: #fff; }
+        .btn-green { background: var(--green); color: #000; font-weight: 700; }
+        .btn-green:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,255,136,.3); }
+        
+        .section-title { font-size: 32px; color: var(--blood-light); text-align: center; margin-bottom: 10px; animation: textGlow 4s infinite; }
+        .section-sub { text-align: center; color: var(--dim); margin-bottom: 40px; }
+        
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        
+        /* PANEL CARDS */
+        .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px; transition: .3s; text-align: center; position: relative; overflow: hidden; }
+        .panel-card:hover { border-color: var(--blood-light); transform: translateY(-5px); animation: glow 2s infinite; }
+        .panel-card.featured { border-color: var(--blood-light); }
+        .panel-card.featured::before { content: '🔥 BEST SELLER'; position: absolute; top: 15px; right: -30px; background: var(--blood-light); color: #fff; padding: 5px 40px; font-size: 10px; font-weight: 700; transform: rotate(45deg); }
+        .panel-card .icon { font-size: 50px; margin-bottom: 15px; }
+        .panel-card h3 { font-size: 22px; margin-bottom: 5px; }
+        .panel-badge { display: inline-block; padding: 4px 12px; border-radius: 15px; font-size: 10px; font-weight: 700; background: var(--blood-light); color: #fff; margin-bottom: 15px; }
+        .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0; text-align: left; }
+        .spec { background: var(--card2); padding: 12px; border-radius: 8px; text-align: center; }
+        .spec .val { font-size: 20px; font-weight: 700; color: var(--blood-light); }
+        .spec .lbl { font-size: 10px; color: var(--dim); text-transform: uppercase; }
+        .price-tag { font-size: 36px; color: var(--green); font-weight: 800; margin: 15px 0; }
+        .price-tag small { font-size: 16px; color: var(--dim); }
+        
+        /* FEATURES TABLE */
+        .feature-table { width: 100%; border-collapse: collapse; margin: 30px 0; }
+        .feature-table th { background: var(--card); padding: 15px; border: 1px solid var(--border); color: var(--blood-light); font-size: 16px; }
+        .feature-table td { padding: 15px; border: 1px solid var(--border); text-align: center; font-size: 13px; }
+        .feature-table tr:hover td { background: rgba(255,0,0,.05); }
+        .check { color: var(--green); } .cross { color: var(--muted); }
+        
+        .contact-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; text-decoration: none; color: var(--text); transition: .3s; display: block; }
+        .contact-card:hover { border-color: var(--blood-light); transform: translateY(-3px); }
+        .contact-card i { font-size: 30px; margin-bottom: 8px; }
+        .contact-card.wa i { color: #25D366; }
+        
+        footer { text-align: center; padding: 30px; border-top: 2px solid var(--blood-light); margin-top: 50px; background: var(--card); color: var(--dim); font-size: 13px; }
+        footer span { color: var(--blood-light); font-weight: 600; }
+        footer a { color: var(--blood-light); text-decoration: none; }
+        .footer-links { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 15px 0; }
+        .footer-links a { background: var(--card2); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); font-size: 12px; transition: .3s; }
+        .footer-links a:hover { border-color: var(--blood-light); }
+        
+        .wa-float { position: fixed; bottom: 30px; right: 30px; z-index: 999; width: 60px; height: 60px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; text-decoration: none; animation: glow 2s infinite; box-shadow: 0 5px 25px rgba(37,211,102,.4); }
+        
+        @media(max-width:768px) { .hero h1 { font-size: 34px; } .nav-tabs { flex-wrap: nowrap; overflow-x: auto; } .specs { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loader">
+    <div class="loader-bat">🧛</div>
+    <div class="loader-bar"></div>
+    <p style="color:var(--dim);margin-top:10px">Loading Vampire Nodes...</p>
+</div>
+
+<a href="https://wa.me/27687813781" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<nav>
+    <div class="logo">🧛 VAMPIRE NODES</div>
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchPage('home')">🏠 Home</button>
+        <button class="nav-tab" onclick="switchPage('panels')">🖥️ Panels</button>
+        <button class="nav-tab" onclick="switchPage('compare')">📊 Compare</button>
+        <button class="nav-tab" onclick="switchPage('faq')">❓ FAQ</button>
+        <button class="nav-tab" onclick="switchPage('contact')">📞 Contact</button>
+    </div>
+</nav>
+
+<main>
+    <!-- HOME -->
+    <div id="home-page" class="page active">
+        <div class="hero">
+            <h1>🧛 Vampire Nodes</h1>
+            <p>Premium Bot Hosting Panels Starting from <span style="color:var(--green);font-weight:700">$1 USD</span></p>
+            <p class="quote"><span>"</span>Power your bots with the darkest, most reliable hosting in the shadows.<span>"</span></p>
+            <p style="color:var(--muted)">800 MB • 1 GB • 2 GB • 5 GB • Unlimited Panels</p>
+            <a href="#panels" class="btn btn-primary" onclick="switchPage('panels')"><i class="fas fa-server"></i> View Panels</a>
+            <a href="https://wa.me/27687813781" class="btn btn-green"><i class="fab fa-whatsapp"></i> Order Now</a>
+        </div>
+    </div>
+
+    <!-- PANELS -->
+    <div id="panels-page" class="page">
+        <h2 class="section-title">🖥️ Hosting Panels</h2>
+        <p class="section-sub">Choose your vampire power</p>
+        <div class="grid-3">
+            <!-- BLOOD PANEL -->
+            <div class="panel-card">
+                <div class="icon">🩸</div>
+                <h3>BLOOD</h3>
+                <span class="panel-badge">Starter</span>
+                <div class="specs">
+                    <div class="spec"><div class="val">800 MB</div><div class="lbl">RAM</div></div>
+                    <div class="spec"><div class="val">1</div><div class="lbl">Bots</div></div>
+                    <div class="spec"><div class="val">500 MB</div><div class="lbl">Storage</div></div>
+                    <div class="spec"><div class="val">24/7</div><div class="lbl">Uptime</div></div>
+                </div>
+                <div class="price-tag">$1<small>/month</small></div>
+                <a href="https://wa.me/27687813781?text=I%20want%20BLOOD%20Panel%20$1" class="btn btn-outline" style="width:100%">🩸 Order Blood</a>
+            </div>
+
+            <!-- SHADOW PANEL -->
+            <div class="panel-card featured">
+                <div class="icon">🌑</div>
+                <h3>SHADOW</h3>
+                <span class="panel-badge">Popular</span>
+                <div class="specs">
+                    <div class="spec"><div class="val">1 GB</div><div class="lbl">RAM</div></div>
+                    <div class="spec"><div class="val">3</div><div class="lbl">Bots</div></div>
+                    <div class="spec"><div class="val">1 GB</div><div class="lbl">Storage</div></div>
+                    <div class="spec"><div class="val">24/7</div><div class="lbl">Uptime</div></div>
+                </div>
+                <div class="price-tag">$2<small>/month</small></div>
+                <a href="https://wa.me/27687813781?text=I%20want%20SHADOW%20Panel%20$2" class="btn btn-primary" style="width:100%">🌑 Order Shadow</a>
+            </div>
+
+            <!-- VAMPIRE PANEL -->
+            <div class="panel-card">
+                <div class="icon">🧛</div>
+                <h3>VAMPIRE</h3>
+                <span class="panel-badge">Pro</span>
+                <div class="specs">
+                    <div class="spec"><div class="val">2 GB</div><div class="lbl">RAM</div></div>
+                    <div class="spec"><div class="val">5</div><div class="lbl">Bots</div></div>
+                    <div class="spec"><div class="val">2 GB</div><div class="lbl">Storage</div></div>
+                    <div class="spec"><div class="val">99.9%</div><div class="lbl">Uptime</div></div>
+                </div>
+                <div class="price-tag">$3<small>/month</small></div>
+                <a href="https://wa.me/27687813781?text=I%20want%20VAMPIRE%20Panel%20$3" class="btn btn-outline" style="width:100%">🧛 Order Vampire</a>
+            </div>
+
+            <!-- NIGHTMARE PANEL -->
+            <div class="panel-card">
+                <div class="icon">💀</div>
+                <h3>NIGHTMARE</h3>
+                <span class="panel-badge">Ultra</span>
+                <div class="specs">
+                    <div class="spec"><div class="val">5 GB</div><div class="lbl">RAM</div></div>
+                    <div class="spec"><div class="val">10</div><div class="lbl">Bots</div></div>
+                    <div class="spec"><div class="val">5 GB</div><div class="lbl">Storage</div></div>
+                    <div class="spec"><div class="val">99.9%</div><div class="lbl">Uptime</div></div>
+                </div>
+                <div class="price-tag">$5<small>/month</small></div>
+                <a href="https://wa.me/27687813781?text=I%20want%20NIGHTMARE%20Panel%20$5" class="btn btn-outline" style="width:100%">💀 Order Nightmare</a>
+            </div>
+
+            <!-- DARK LORD PANEL -->
+            <div class="panel-card">
+                <div class="icon">👑</div>
+                <h3>DARK LORD</h3>
+                <span class="panel-badge">Unlimited</span>
+                <div class="specs">
+                    <div class="spec"><div class="val">10 GB</div><div class="lbl">RAM</div></div>
+                    <div class="spec"><div class="val">∞</div><div class="lbl">Bots</div></div>
+                    <div class="spec"><div class="val">10 GB</div><div class="lbl">Storage</div></div>
+                    <div class="spec"><div class="val">99.9%</div><div class="lbl">Uptime</div></div>
+                </div>
+                <div class="price-tag">$10<small>/month</small></div>
+                <a href="https://wa.me/27687813781?text=I%20want%20DARK%20LORD%20Panel%20$10" class="btn btn-outline" style="width:100%">👑 Order Dark Lord</a>
+            </div>
+
+            <!-- CUSTOM PANEL -->
+            <div class="panel-card" style="border-style:dashed">
+                <div class="icon">⚡</div>
+                <h3>CUSTOM</h3>
+                <span class="panel-badge">Tailored</span>
+                <div class="specs">
+                    <div class="spec"><div class="val">You Choose</div><div class="lbl">RAM</div></div>
+                    <div class="spec"><div class="val">You Choose</div><div class="lbl">Bots</div></div>
+                    <div class="spec"><div class="val">You Choose</div><div class="lbl">Storage</div></div>
+                    <div class="spec"><div class="val">24/7</div><div class="lbl">Support</div></div>
+                </div>
+                <div class="price-tag">?<small>/month</small></div>
+                <a href="https://wa.me/27687813781?text=I%20want%20a%20CUSTOM%20Panel" class="btn btn-outline" style="width:100%">⚡ Request Custom</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPARE -->
+    <div id="compare-page" class="page">
+        <h2 class="section-title">📊 Compare Panels</h2>
+        <p class="section-sub">Find your perfect match</p>
+        <div style="overflow-x:auto">
+            <table class="feature-table">
+                <tr>
+                    <th>Feature</th>
+                    <th>🩸 Blood</th>
+                    <th>🌑 Shadow</th>
+                    <th>🧛 Vampire</th>
+                    <th>💀 Nightmare</th>
+                    <th>👑 Dark Lord</th>
+                </tr>
+                <tr><td>RAM</td><td>800 MB</td><td>1 GB</td><td>2 GB</td><td>5 GB</td><td>10 GB</td></tr>
+                <tr><td>Max Bots</td><td>1</td><td>3</td><td>5</td><td>10</td><td>∞</td></tr>
+                <tr><td>Storage</td><td>500 MB</td><td>1 GB</td><td>2 GB</td><td>5 GB</td><td>10 GB</td></tr>
+                <tr><td>Uptime</td><td>24/7</td><td>24/7</td><td>99.9%</td><td>99.9%</td><td>99.9%</td></tr>
+                <tr><td>Support</td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+                <tr><td>Custom Domain</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+                <tr><td>SSL</td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+                <tr><td>Auto-Backup</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+                <tr><td>Price</td><td><b>$1</b></td><td><b>$2</b></td><td><b>$3</b></td><td><b>$5</b></td><td><b>$10</b></td></tr>
+                <tr>
+                    <td></td>
+                    <td><a href="https://wa.me/27687813781" class="btn btn-outline" style="font-size:11px;padding:8px 15px">Buy</a></td>
+                    <td><a href="https://wa.me/27687813781" class="btn btn-primary" style="font-size:11px;padding:8px 15px">Buy</a></td>
+                    <td><a href="https://wa.me/27687813781" class="btn btn-outline" style="font-size:11px;padding:8px 15px">Buy</a></td>
+                    <td><a href="https://wa.me/27687813781" class="btn btn-outline" style="font-size:11px;padding:8px 15px">Buy</a></td>
+                    <td><a href="https://wa.me/27687813781" class="btn btn-outline" style="font-size:11px;padding:8px 15px">Buy</a></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div id="faq-page" class="page">
+        <h2 class="section-title">❓ FAQ</h2>
+        <p class="section-sub">Common questions about our panels</p>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q">What is a hosting panel? <i class="fas fa-chevron-down"></i></div><div class="faq-a">A panel is a server where your WhatsApp bot runs 24/7 without needing your phone or Termux.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q">How do I deploy my bot? <i class="fas fa-chevron-down"></i></div><div class="faq-a">We provide full deployment support. Just send your session ID and we'll set everything up.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q">Can I upgrade later? <i class="fas fa-chevron-down"></i></div><div class="faq-a">Yes! Upgrade anytime. You only pay the difference.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q">What payment methods? <i class="fas fa-chevron-down"></i></div><div class="faq-a">Mobile money, bank transfer, PayPal, and crypto.</div></div>
+    </div>
+
+    <!-- CONTACT -->
+    <div id="contact-page" class="page">
+        <h2 class="section-title">📞 Contact</h2>
+        <p class="section-sub">Order your panel today</p>
+        <div class="grid-4">
+            <a href="https://wa.me/27687813781" class="contact-card wa"><i class="fab fa-whatsapp"></i><h3>Paxton</h3><p>+27 68 781 3781</p><p style="font-size:11px">Owner • 🇿🇦</p></a>
+            <a href="https://wa.me/263776699348" class="contact-card wa"><i class="fab fa-whatsapp"></i><h3>Vamps</h3><p>+263 77 669 9348</p><p style="font-size:11px;color:var(--orange)">Co-Owner • 🇿🇼</p></a>
+            <a href="mailto:georgelungu049@gmail.com" class="contact-card"><i class="fas fa-envelope" style="color:#ea4335;font-size:30px"></i><h3>Email</h3><p>georgelungu049@gmail.com</p></a>
+            <a href="https://github.com/georgelungu049-oss" class="contact-card"><i class="fab fa-github" style="font-size:30px"></i><h3>GitHub</h3><p>georgelungu049-oss</p></a>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>© 2024 <span>Vampire Nodes</span> • Premium Bot Hosting</p>
+    <p>Built with 🧛 by <span>Paxton</span></p>
+    <div class="footer-links">
+        <a href="https://github.com/georgelungu049-oss/VampireTech-"><i class="fab fa-github"></i> Vampire MD</a>
+        <a href="https://whatsapp.com/channel/0029Vb7Smxe89inp918Glr1O"><i class="fab fa-whatsapp"></i> Channel</a>
+        <a href="https://chat.whatsapp.com/DIDhRW19119EICPJpxdpTc"><i class="fas fa-users"></i> VAMPIRE SQUAD</a>
+    </div>
+    <p>🇿🇦 South Africa • 🇿🇼 Zimbabwe</p>
+</footer>
+
+<script>
+    function switchPage(name) {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById(name + '-page').classList.add('active');
+    }
+    document.querySelectorAll('.faq-item').forEach(item => {
+        item.addEventListener('click', () => item.classList.toggle('active'));
+    });
+</script>
+</body>
+</html>
